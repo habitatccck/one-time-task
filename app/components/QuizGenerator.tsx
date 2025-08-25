@@ -36,6 +36,14 @@ export default function QuizGenerator({ onGenerate, isGenerating }: QuizGenerato
     }))
   }
 
+  const handleNumQuestionsChange = (value: string) => {
+    const num = parseInt(value) || 5
+    setConfig(prev => ({
+      ...prev,
+      numQuestions: Math.max(1, Math.min(20, num))
+    }))
+  }
+
   return (
     <div className="card">
       <div className="flex items-center justify-between mb-4">
@@ -59,21 +67,27 @@ export default function QuizGenerator({ onGenerate, isGenerating }: QuizGenerato
             <button
               onClick={() => updateNumQuestions(false)}
               disabled={config.numQuestions <= 1}
-              className="p-1 rounded border hover:bg-gray-50 disabled:opacity-50"
+              className="p-2 rounded border hover:bg-gray-50 disabled:opacity-50"
             >
               <Minus className="w-4 h-4" />
             </button>
-            <span className="text-lg font-medium w-12 text-center">
-              {config.numQuestions}
-            </span>
+            <input
+              type="number"
+              min="1"
+              max="20"
+              value={config.numQuestions}
+              onChange={(e) => handleNumQuestionsChange(e.target.value)}
+              className="w-16 text-center border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
             <button
               onClick={() => updateNumQuestions(true)}
               disabled={config.numQuestions >= 20}
-              className="p-1 rounded border hover:bg-gray-50 disabled:opacity-50"
+              className="p-2 rounded border hover:bg-gray-50 disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
             </button>
           </div>
+          <p className="text-xs text-gray-500 mt-1">可设置 1-20 题</p>
         </div>
 
         <div>
@@ -100,7 +114,7 @@ export default function QuizGenerator({ onGenerate, isGenerating }: QuizGenerato
             className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
           />
           <label htmlFor="includeExplanations" className="ml-2 text-sm text-gray-700">
-            包含解析
+            包含详细解析
           </label>
         </div>
       </div>

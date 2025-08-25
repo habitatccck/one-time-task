@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Upload, FileText, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
-import QuizGenerator from './components/QuizGenerator'
+import QuizGenerator, { QuizConfig } from './components/QuizGenerator'
 import QuizDisplay from './components/QuizDisplay'
 import { Quiz } from './types'
 
@@ -30,7 +30,7 @@ export default function Home() {
     setError('')
   }
 
-  const handleGenerateQuiz = async () => {
+  const handleGenerateQuiz = async (config: QuizConfig) => {
     if (!documentContent.trim()) {
       setError('请先输入或上传文档内容')
       return
@@ -45,11 +45,18 @@ export default function Home() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ content: documentContent }),
+        body: JSON.stringify({ 
+          content: documentContent,
+          numQuestions: config.numQuestions,
+          difficulty: config.difficulty,
+          includeExplanations: config.includeExplanations,
+          categories: config.categories
+        }),
       })
 
       if (!response.ok) {
-        throw new Error('生成试题失败')
+        const errorData = await response.json()
+        throw new Error(errorData.error || '生成试题失败')
       }
 
       const data = await response.json()
@@ -109,26 +116,15 @@ export default function Home() {
             <span className="text-red-700">{error}</span>
           </div>
         )}
-
-        {/* 生成按钮 */}
-        <button
-          onClick={handleGenerateQuiz}
-          disabled={isGenerating || !documentContent.trim()}
-          className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center"
-        >
-          {isGenerating ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              正在生成试题...
-            </>
-          ) : (
-            <>
-              <FileText className="w-4 h-4 mr-2" />
-              生成试题
-            </>
-          )}
-        </button>
       </div>
+
+      {/* 生成配置区域 */}
+      {documentContent.trim() && (
+        <QuizGenerator 
+          onGenerate={handleGenerateQuiz}
+          isGenerating={isGenerating}
+        />
+      )}
 
       {/* 试题展示区域 */}
       {quizzes.length > 0 && (

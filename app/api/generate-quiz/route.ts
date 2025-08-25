@@ -3,9 +3,15 @@ import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage } from "@langchain/core/messages";
 import { Quiz, QuizGenerationRequest } from "../../types";
 
-// 初始化OpenAI模型 - 使用硬编码的API密钥进行测试
+// 检查环境变量
+if (!process.env.OPENAI_API_KEY) {
+  console.error("错误: 未找到 OPENAI_API_KEY 环境变量");
+  console.error("请在 Vercel 项目设置中添加环境变量 OPENAI_API_KEY");
+}
+
+// 初始化OpenAI模型
 const model = new ChatOpenAI({
-  modelName: "gpt-4",
+  modelName: "gpt-3.5-turbo",
   temperature: 0.7,
   openAIApiKey: process.env.OPENAI_API_KEY,
   configuration: {
@@ -49,6 +55,18 @@ export async function POST(request: NextRequest) {
   const requestId = `req_${Date.now()}_${Math.random()
     .toString(36)
     .substr(2, 9)}`;
+
+  // 检查 API key 是否配置
+  if (!process.env.OPENAI_API_KEY) {
+    console.error(`[${requestId}] 错误: 未配置 OPENAI_API_KEY 环境变量`);
+    return NextResponse.json(
+      {
+        error: "服务器配置错误：未找到 OpenAI API 密钥",
+        details: "请在 Vercel 项目设置中添加 OPENAI_API_KEY 环境变量",
+      },
+      { status: 500 }
+    );
+  }
 
   try {
     const startTime = Date.now();
